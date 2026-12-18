@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07182a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cart Surfer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Cart Surfer Mobile</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07182a;color:#fff;font-family:system-ui,-apple-system,sans-serif;touch-action:none;overscroll-behavior:none}#game{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#07182a}#player{width:100%;height:100%;display:flex;align-items:center;justify-content:center}ruffle-player{width:100%!important;height:100%!important;max-width:100vw;max-height:100dvh}#controls{position:absolute;inset:0;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-end;padding: max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));z-index:5}.cluster{display:grid;grid-template-columns:repeat(3,clamp(46px,11vw,66px));grid-template-rows:repeat(2,clamp(46px,11vw,66px));gap:6px;pointer-events:auto}.btn{border:1px solid #ffffff80;background:#102e4dcc;color:white;border-radius:15px;font-size:clamp(18px,4vw,25px);font-weight:800;box-shadow:0 4px 12px #0008;touch-action:none;user-select:none;backdrop-filter:blur(5px)}.btn:active,.btn.down{background:#278bd4;transform:scale(.96)}.actions{display:flex;gap:10px;align-items:flex-end;pointer-events:auto}.actions .btn{width:clamp(54px,13vw,72px);height:clamp(54px,13vw,72px);border-radius:50%;font-size:20px}.empty{visibility:hidden;pointer-events:none}#status{position:absolute;top:max(7px,env(safe-area-inset-top));left:8px;z-index:6;font-size:10px;color:#d8e9f7;background:#07182acc;padding:5px 8px;border-radius:8px;pointer-events:none}#start{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#17466b,#07182a 70%);text-align:center;padding:24px}#start .panel{max-width:360px}#start h1{font-size:clamp(28px,7vw,42px);margin:0 0 8px}#start p{line-height:1.5;color:#d3e4f1}#launch{background:#2387ce;color:white;border:0;border-radius:14px;padding:14px 28px;font-weight:800;font-size:17px}#help{font-size:12px;color:#a9c5da;margin-top:14px}.hide-controls #controls{display:none}@media(orientation:portrait){#start:after{content:'Dica: vire o iPhone na horizontal para jogar.';position:absolute;bottom:calc(18px + env(safe-area-inset-bottom));font-size:12px;color:#b8d3e7}}
+</style>
+<script src="https://unpkg.com/@ruffle-rs/ruffle"></script>
+</head>
+<body>
+<div id="game"><div id="player"></div></div>
+<div id="status">Cart Surfer · conecte o D3 pelo Bluetooth</div>
+<div id="controls"><div class="cluster">
+<button class="btn empty" aria-hidden="true"></button><button class="btn" data-key="ArrowUp" aria-label="Cima">▲</button><button class="btn empty" aria-hidden="true"></button>
+<button class="btn" data-key="ArrowLeft" aria-label="Esquerda">◀</button><button class="btn" data-key="ArrowDown" aria-label="Baixo">▼</button><button class="btn" data-key="ArrowRight" aria-label="Direita">▶</button>
+</div><div class="actions"><button class="btn" data-key="Space" aria-label="Pular">A</button><button class="btn" data-key="ShiftLeft" aria-label="Manobra">B</button></div></div>
+<div id="start"><div class="panel"><h1>🐧 Cart Surfer</h1><p>Jogue na horizontal com os botões na tela ou conecte um controle Bluetooth compatível.</p><button id="launch">JOGAR</button><div id="help">Depois de abrir, use Compartilhar → Adicionar à Tela de Início.</div></div></div>
+<script>
+const player=document.getElementById('player'), statusEl=document.getElementById('status');
+window.RufflePlayer=window.RufflePlayer||{};
+window.RufflePlayer.config={autoplay:'on',unmuteOverlay:'hidden',letterbox:'on',warnOnUnsupportedContent:false,contextMenu:false,allowScriptAccess:false,scale:'showAll'};
+let rufflePlayer=null; const held=new Set();
+const keyNames={ArrowLeft:['ArrowLeft','ArrowLeft'],ArrowRight:['ArrowRight','ArrowRight'],ArrowUp:['ArrowUp','ArrowUp'],ArrowDown:['ArrowDown','ArrowDown'],Space:[' ','Space'],ShiftLeft:['Shift','Shift']};
+function sendKey(code,down){if(!rufflePlayer)return;const [key,physical]=keyNames[code]||[code,code];const type=down?'keydown':'keyup';for(const target of [rufflePlayer,document,window]){try{target.dispatchEvent(new KeyboardEvent(type,{key,code:physical,bubbles:true,cancelable:true,composed:true}));}catch{}}}
+function press(code,down){if(down){if(held.has(code))return;held.add(code);sendKey(code,true)}else{if(!held.has(code))return;held.delete(code);sendKey(code,false)}}
+document.querySelectorAll('[data-key]').forEach(b=>{const k=b.dataset.key;const down=e=>{e.preventDefault();b.classList.add('down');b.setPointerCapture?.(e.pointerId);press(k,true)};const up=e=>{e.preventDefault();b.classList.remove('down');press(k,false)};b.addEventListener('pointerdown',down);['pointerup','pointercancel','lostpointercapture'].forEach(t=>b.addEventListener(t,up));});
+let previousPad='';
+function pollGamepad(){const pads=navigator.getGamepads?.()||[];const pad=Array.from(pads).find(p=>p&&p.connected);if(!pad){statusEl.textContent='Cart Surfer · conecte o D3 pelo Bluetooth';if(previousPad){['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft'].forEach(k=>press(k,false));previousPad='';}return;}
+previousPad=pad.id;statusEl.textContent='Controle conectado · '+pad.id.slice(0,34);
+const active=new Set();const btn=i=>!!pad.buttons[i]?.pressed;const ax=(i)=>pad.axes[i]||0;
+if(btn(12)||ax(1)<-.5)active.add('ArrowUp');if(btn(13)||ax(1)>.5)active.add('ArrowDown');if(btn(14)||ax(0)<-.5)active.add('ArrowLeft');if(btn(15)||ax(0)>.5)active.add('ArrowRight');if(btn(0)||btn(1)||btn(2)||btn(3))active.add('Space');if(btn(4)||btn(5)||btn(6)||btn(7))active.add('ShiftLeft');
+for(const k of ['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft'])press(k,active.has(k));}
+window.addEventListener('gamepadconnected',e=>statusEl.textContent='Controle conectado · '+e.gamepad.id.slice(0,34));
+function gamepadLoop(){pollGamepad();requestAnimationFrame(gamepadLoop)}requestAnimationFrame(gamepadLoop);
+document.getElementById('launch').addEventListener('click',async()=>{document.getElementById('start').remove();try{if(!window.RufflePlayer?.newest)throw new Error('Não foi possível carregar o Ruffle. Verifique a internet e recarregue.');const r=window.RufflePlayer.newest();rufflePlayer=r.createPlayer();rufflePlayer.id='ruffle-player';player.appendChild(rufflePlayer);await rufflePlayer.load({url:'CartSurfer.swf',backgroundColor:'#07182a'});statusEl.textContent='Cart Surfer carregado · D3: '+(navigator.getGamepads?'suporte Gamepad disponível':'Gamepad não disponível neste navegador');}catch(e){statusEl.textContent='Erro ao abrir o jogo: '+e.message;}});
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+</script>
+</body></html>
